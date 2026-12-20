@@ -38,12 +38,15 @@ KNOWN_METHODS: frozenset[str] = frozenset(
 OTHER_METHOD = "OTHER"
 
 
-def bounded_method(method: str) -> str:
+def bounded_method(method: object) -> str:
     """Return a bounded label value for a sender-supplied HTTP method.
 
     Known methods are uppercased (ASGI methods are conventionally uppercase);
-    everything else, including the empty string, collapses to
-    :data:`OTHER_METHOD` so the label set stays finite.
+    everything else -- the empty string, `None`, bytes, numbers or any other
+    non-text value -- collapses to :data:`OTHER_METHOD` so the label set
+    stays finite and this seam never raises.
     """
-    normalized = (method or "").upper()
+    if not isinstance(method, str):
+        return OTHER_METHOD
+    normalized = method.upper()
     return normalized if normalized in KNOWN_METHODS else OTHER_METHOD

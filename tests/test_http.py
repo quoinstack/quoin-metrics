@@ -127,10 +127,33 @@ def test_method_label_is_bounded() -> None:
 
 @pytest.mark.parametrize(
     ("raw", "expected"),
-    [("GET", "GET"), ("post", "POST"), ("TRACE", OTHER_METHOD), ("", OTHER_METHOD)],
+    [
+        ("GET", "GET"),
+        ("post", "POST"),
+        ("TRACE", OTHER_METHOD),
+        ("", OTHER_METHOD),
+        (None, OTHER_METHOD),
+        (b"GET", OTHER_METHOD),
+        (123, OTHER_METHOD),
+    ],
 )
-def test_bounded_method(raw: str, expected: str) -> None:
+def test_bounded_method(raw: object, expected: str) -> None:
     assert bounded_method(raw) == expected
+
+
+@pytest.mark.parametrize("raw", [None, b"GET", 123])
+def test_record_tolerates_non_text_methods(raw: object) -> None:
+    metrics, registry = make_metrics("amp")
+
+    metrics.record(raw, "/x", 200, 0.01)  # type: ignore[arg-type]
+
+    assert (
+        registry.get_sample_value(
+            "amp_http_requests_total",
+            {"method": OTHER_METHOD, "route": "/x", "status": "200"},
+        )
+        == 1
+    )
 
 
 def test_record_is_fail_open(monkeypatch: pytest.MonkeyPatch) -> None:
