@@ -9,10 +9,10 @@ endpoint and auth policy.
 
 ## Status
 
-Local-only: this package is **not** published to PyPI and has no GitHub remote
-yet. The repository is `quoinstack/quoin-metrics` when it is created; releases
-will be cut from the `quoin-metrics-v<version>` tag and published by Trusted
-Publishing from the protected `pypi-quoin-metrics` environment.
+Published on PyPI as `quoin-metrics` from
+[`quoinstack/quoin-metrics`](https://github.com/quoinstack/quoin-metrics).
+Releases are cut from the `quoin-metrics-v<version>` tag and published by
+Trusted Publishing from the protected `pypi-quoin-metrics` environment.
 
 ## Links
 

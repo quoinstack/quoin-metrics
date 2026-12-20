@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
+### Changed
+
+- Allow `prometheus-client>=0.26.0,<1` instead of pinning `==0.26.0`, so
+  hosts resolving either 0.26.0 or 0.27.0 can consume the same release.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

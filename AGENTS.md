@@ -34,9 +34,9 @@ host.
 
 ## Conventions
 
-- `requires-python >= 3.14`; the only runtime dependency is the exact-pinned
-  `prometheus-client==0.26.0`. Never import FastAPI, Starlette, SQLAlchemy,
-  Pydantic or any host.
+- `requires-python >= 3.14`; the only runtime dependency is
+  `prometheus-client>=0.26.0,<1` (hosts resolve their own locked version).
+  Never import FastAPI, Starlette, SQLAlchemy, Pydantic or any host.
 - No global registry, no import-time metric creation beyond what a host
   explicitly constructs, and no logging configuration. The library logs only
   debug records on swallowed recording failures.
