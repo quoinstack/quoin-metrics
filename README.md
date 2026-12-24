@@ -9,10 +9,11 @@ endpoint and auth policy.
 
 ## Status
 
-Published on PyPI as `quoin-metrics` from
-[`quoinstack/quoin-metrics`](https://github.com/quoinstack/quoin-metrics).
-Releases are cut from the `quoin-metrics-v<version>` tag and published by
-Trusted Publishing from the protected `pypi-quoin-metrics` environment.
+Published to PyPI: `quoin-metrics` 0.1.1
+(<https://pypi.org/project/quoin-metrics/0.1.1/>). Releases are cut from the
+`quoin-metrics-v<version>` tag and published by Trusted Publishing from the
+protected `pypi-quoin-metrics` environment; five host apps currently pin
+`quoin-metrics==0.1.1`.
 
 ## Links
 
