@@ -15,13 +15,16 @@ venv/
 .coverage.*
 htmlcov/
 coverage.xml
+.cache/
 
 # Editors and OS
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
+.superpowers/
 
-# Secrets: never commit environment files
+# Secrets: never commit environment files (keep the documented example)
 .env
 .env.*
+!.env.example

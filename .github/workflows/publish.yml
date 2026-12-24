@@ -3,7 +3,7 @@ name: Publish quoin-metrics
 # Tag-gated release: a `quoin-metrics-v<version>` tag publishes the
 # distributions the gated build produces. The actual publish is
 # operator-approved via the `pypi-quoin-metrics` environment; this workflow
-# is the only path. It has never run: the repository has no remote yet.
+# is the only path.
 on:
   push:
     tags: ["quoin-metrics-v*"]

@@ -4,9 +4,9 @@
 
 Quoin is the ecosystem's shared Prometheus bootstrap and HTTP RED
 instrumentation library (distribution `quoin-metrics`, import package
-`quoin_metrics`). Four host apps may consume it as an exact-pinned dependency
-once a release is published; this repo stays standalone and never imports a
-host.
+`quoin_metrics`). Four host apps consume it as an exact-pinned dependency
+(README/CHANGELOG record the published releases); this repo stays standalone
+and never imports a host.
 
 ## Repository layout
 

@@ -1,0 +1,8 @@
+# Normalize every text file to LF in the repository and the working tree.
+# CRLF is opt-in only for files that are intentionally Windows-only.
+* text=auto eol=lf
+
+# Windows-only scripts.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
