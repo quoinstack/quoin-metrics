@@ -8,6 +8,8 @@ render.
 
 from __future__ import annotations
 
+from importlib.metadata import version
+
 from quoin_metrics._constants import (
     FLEET_BUCKETS,
     KNOWN_METHODS,
@@ -33,6 +35,7 @@ __all__ = [
     "register_runtime_collectors",
     "render",
     "route_template",
+    "__version__",
 ]
 
-__version__ = "0.1.0"
+__version__ = version("quoin-metrics")
