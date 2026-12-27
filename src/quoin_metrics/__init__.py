@@ -19,7 +19,7 @@ from quoin_metrics._constants import (
     bounded_method,
 )
 from quoin_metrics.http import HttpMetrics
-from quoin_metrics.middleware import MetricsMiddleware, route_template
+from quoin_metrics.middleware import MetricsMiddleware, RouteResolver, route_template
 from quoin_metrics.registry import register_runtime_collectors
 from quoin_metrics.render import render
 
@@ -31,6 +31,7 @@ __all__ = [
     "UNMATCHED_ROUTE",
     "HttpMetrics",
     "MetricsMiddleware",
+    "RouteResolver",
     "bounded_method",
     "register_runtime_collectors",
     "render",

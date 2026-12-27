@@ -46,8 +46,10 @@ standalone and never imports a host.
 - The middleware is fail-open for metrics and never swallows application
   exceptions; an exception before `http.response.start` records status 500 and
   is re-raised.
-- Route labels come only from `scope["route"].path`, never a raw path or user
-  input; unknown values collapse to `unmatched` (route) or `OTHER` (method).
+- By default route labels come only from `scope["route"].path`, never a raw
+  path or user input; unknown values collapse to `unmatched` (route) or `OTHER`
+  (method). A custom `route_resolver` must likewise return a bounded template,
+  never a raw path or user input, and runs inside the fail-open guard.
 - Tests are behavioral: every new branch gets a test, not just a coverage hit.
 - `uv.lock` is generated: change dependency ranges in `pyproject.toml`, then
   re-lock; never hand-edit it. `.env` files and secrets are never committed.

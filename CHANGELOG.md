@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `MetricsMiddleware(route_resolver=...)`: optional bounded route-template
+  resolver (default `route_template`, preserving `scope["route"].path`
+  behavior). The resolver runs lazily at recording time inside the fail-open
+  guard, so hosts can resolve templates from their own router without
+  duplicating `_record_safely`; resolver failures never break a request.
+- `RouteResolver` type alias exported from `quoin_metrics` and
+  `quoin_metrics.middleware`.
+
 ## [0.1.1] - 2026-12-20
 
 ### Changed

@@ -23,6 +23,7 @@ def test_public_names_are_exported() -> None:
         "UNMATCHED_ROUTE",
         "HttpMetrics",
         "MetricsMiddleware",
+        "RouteResolver",
         "__version__",
         "bounded_method",
         "register_runtime_collectors",

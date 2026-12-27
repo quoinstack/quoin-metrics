@@ -44,7 +44,7 @@ body, content_type = render(registry)
 - `src/quoin_metrics/` -- the typed import package (`py.typed`).
   - `registry.py` -- `register_runtime_collectors`.
   - `http.py` -- `HttpMetrics` (counter/histogram pair).
-  - `middleware.py` -- `MetricsMiddleware`, `route_template`.
+  - `middleware.py` -- `MetricsMiddleware`, `route_template`, `RouteResolver`.
   - `render.py` -- `render`.
   - `_constants.py` -- fleet buckets, scrape path, bounded method set.
 - `tests/` -- unit tests for registry, metric contract, middleware and render.
@@ -52,10 +52,37 @@ body, content_type = render(registry)
 
 ## Configuration
 
-None from the environment: callers pass the registry, prefix, label names and
-skip prefixes explicitly. There is no global registry, no default secret and no
-logging configuration. Multiprocess mode (`PROMETHEUS_MULTIPROC_DIR`) is not
-supported; hosts that need it must decide separately.
+None from the environment: callers pass the registry, prefix, label names,
+skip prefixes and (optionally) a route resolver explicitly. There is no global
+registry, no default secret and no logging configuration. Multiprocess mode
+(`PROMETHEUS_MULTIPROC_DIR`) is not supported; hosts that need it must decide
+separately.
+
+By default the middleware labels routes from `scope["route"].path`, falling
+back to `unmatched`. A host whose router stores the matched template elsewhere
+can pass `route_resolver=` to `MetricsMiddleware`: a callable taking the ASGI
+scope and returning a bounded template string (never a raw path or user
+input). It is called lazily when the request is recorded, inside the fail-open
+guard, so resolver failures never break a request:
+
+```python
+from collections.abc import MutableMapping
+from typing import Any
+
+from quoin_metrics import UNMATCHED_ROUTE, MetricsMiddleware, RouteResolver
+
+
+def resolve(scope: MutableMapping[str, Any]) -> str:
+    template = scope.get("route_template")
+    return template if isinstance(template, str) and template else UNMATCHED_ROUTE
+
+
+resolver: RouteResolver = resolve
+app = MetricsMiddleware(app, http, route_resolver=resolver)
+```
+
+`route_template` remains the default resolver and its `scope["route"].path`
+semantics are unchanged.
 
 ## Ecosystem integration
 

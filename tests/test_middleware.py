@@ -21,10 +21,19 @@ def make_middleware(
     app: Callable[[Scope, Any, Any], Awaitable[None]],
     *,
     skip_prefixes: Sequence[str] = ("/metrics",),
+    route_resolver: Callable[[Scope], str] = route_template,
 ) -> tuple[MetricsMiddleware, CollectorRegistry]:
     registry = CollectorRegistry()
     metrics = HttpMetrics("dispatch", registry)
-    return MetricsMiddleware(app, metrics, skip_prefixes=skip_prefixes), registry
+    return (
+        MetricsMiddleware(
+            app,
+            metrics,
+            skip_prefixes=skip_prefixes,
+            route_resolver=route_resolver,
+        ),
+        registry,
+    )
 
 
 async def invoke(middleware: MetricsMiddleware, scope: Scope) -> Sent:
@@ -251,3 +260,131 @@ def test_recording_failure_never_breaks_the_request() -> None:
         "http.response.start",
         "http.response.body",
     ]
+
+
+def test_default_resolver_is_route_template_and_matches_explicit_default() -> None:
+    default, default_registry = make_middleware(send_app(), skip_prefixes=())
+    explicit, explicit_registry = make_middleware(
+        send_app(), skip_prefixes=(), route_resolver=route_template
+    )
+    assert default.route_resolver is route_template
+
+    asyncio.run(invoke(default, http_scope(route="/api/v1/tasks/{task_id}")))
+    asyncio.run(invoke(explicit, http_scope(route="/api/v1/tasks/{task_id}")))
+
+    labels = {"method": "GET", "route": "/api/v1/tasks/{task_id}", "status": "200"}
+    assert default_registry.get_sample_value("dispatch_http_requests_total", labels) == 1
+    assert explicit_registry.get_sample_value("dispatch_http_requests_total", labels) == 1
+
+
+def test_default_resolver_keeps_unmatched_fallback() -> None:
+    middleware, registry = make_middleware(send_app(), skip_prefixes=())
+
+    asyncio.run(invoke(middleware, http_scope(path="/raw/123")))
+
+    assert (
+        registry.get_sample_value(
+            "dispatch_http_requests_total",
+            {"method": "GET", "route": UNMATCHED_ROUTE, "status": "200"},
+        )
+        == 1
+    )
+
+
+def test_custom_route_resolver_supplies_the_label() -> None:
+    def resolver(scope: Scope) -> str:
+        return "/custom/{template}"
+
+    middleware, registry = make_middleware(send_app(), skip_prefixes=(), route_resolver=resolver)
+
+    asyncio.run(invoke(middleware, http_scope(route="/ignored/{x}")))
+
+    assert (
+        registry.get_sample_value(
+            "dispatch_http_requests_total",
+            {"method": "GET", "route": "/custom/{template}", "status": "200"},
+        )
+        == 1
+    )
+    assert (
+        registry.get_sample_value(
+            "dispatch_http_requests_total",
+            {"method": "GET", "route": "/ignored/{x}", "status": "200"},
+        )
+        is None
+    )
+
+
+def test_route_resolver_runs_once_at_recording_time_after_app_routing() -> None:
+    calls: list[Scope] = []
+
+    def resolver(scope: Scope) -> str:
+        calls.append(scope)
+        return route_template(scope)
+
+    async def routing_app(scope: Scope, receive: Any, send: Any) -> None:
+        scope["route"] = SimpleNamespace(path="/late/{task_id}")
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    middleware, registry = make_middleware(routing_app, skip_prefixes=(), route_resolver=resolver)
+    scope = http_scope(path="/api/v1/tasks/123")
+
+    asyncio.run(invoke(middleware, scope))
+
+    assert len(calls) == 1
+    assert calls[0] is scope
+    assert (
+        registry.get_sample_value(
+            "dispatch_http_requests_total",
+            {"method": "GET", "route": "/late/{task_id}", "status": "200"},
+        )
+        == 1
+    )
+
+
+def test_route_resolver_is_not_called_for_skipped_or_non_http_scopes() -> None:
+    calls: list[str] = []
+
+    def resolver(scope: Scope) -> str:
+        calls.append(str(scope.get("type")))
+        return "/never"
+
+    middleware, registry = make_middleware(
+        send_app(), skip_prefixes=("/metrics",), route_resolver=resolver
+    )
+
+    asyncio.run(invoke(middleware, http_scope(path="/metrics")))
+    asyncio.run(invoke(middleware, {"type": "lifespan"}))
+
+    assert calls == []
+    assert registry.get_sample_value("dispatch_http_requests_total") is None
+
+
+def test_route_resolver_failure_is_fail_open() -> None:
+    def broken(scope: Scope) -> str:
+        raise RuntimeError("resolver down")
+
+    middleware, registry = make_middleware(send_app(), skip_prefixes=(), route_resolver=broken)
+
+    sent = asyncio.run(invoke(middleware, http_scope(route="/x")))
+
+    assert [message["type"] for message in sent] == [
+        "http.response.start",
+        "http.response.body",
+    ]
+    assert registry.get_sample_value("dispatch_http_requests_total") is None
+
+
+def test_route_resolver_failure_does_not_mask_application_exception() -> None:
+    def broken(scope: Scope) -> str:
+        raise RuntimeError("resolver down")
+
+    middleware, registry = make_middleware(
+        send_app(raise_before_start=True), skip_prefixes=(), route_resolver=broken
+    )
+
+    with pytest.raises(RuntimeError, match="before start"):
+        asyncio.run(invoke(middleware, http_scope(route="/x")))
+
+    assert registry.get_sample_value("dispatch_http_requests_total") is None
