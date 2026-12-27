@@ -1,6 +1,6 @@
 [project]
 name = "quoin-metrics"
-version = "0.1.1"
+version = "0.2.0"
 description = "Prometheus registry bootstrap, HTTP RED metrics and fail-open raw-ASGI middleware for the Quoin ecosystem."
 readme = "README.md"
 requires-python = ">=3.14"
