@@ -14,7 +14,7 @@ Published on PyPI: <https://pypi.org/project/quoin-metrics/>. Sibling host apps
 consume exact-pinned releases; see [CHANGELOG.md](CHANGELOG.md) and GitHub
 releases for version history. Releases are cut from the
 `quoin-metrics-v<version>` tag and published by Trusted Publishing from the
-protected `pypi-quoin-metrics` environment (ADR 0012); `__version__` is read
+protected `pypi-quoin-metrics` environment (ADR 0048); `__version__` is read
 from installed distribution metadata.
 
 ## Installation
@@ -146,8 +146,8 @@ separately.
 ## Ecosystem integration
 
 Optional and additive. Sibling apps consume a published release as an exact
-pin (ADR 0012) and adopt it one host at a time (ADR 0003); nothing here imports
-a host. The package decision is the hub's ADR 0021.
+pin and adopt it one host at a time (ADR 0048); nothing here imports a host.
+The package decision is the hub's ADR 0021.
 
 ## Verification
 

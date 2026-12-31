@@ -4,9 +4,10 @@
 
 Quoin is the ecosystem's shared Prometheus bootstrap and HTTP RED
 instrumentation library (distribution `quoin-metrics`, import package
-`quoin_metrics`). Five host apps currently pin `quoin-metrics==0.1.1` (the
-published PyPI release) as an exact-pinned dependency; this repo stays
-standalone and never imports a host.
+`quoin_metrics`). As of 2026-12-31, five sibling host apps exact-pin published
+releases: Plogger, Ampy3 and mcp-gateway pin `quoin-metrics==0.1.1`, while
+Anchor and Dispatch pin `quoin-metrics==0.2.0`; Dossier and Steward do not
+consume it. This repo stays standalone and never imports a host.
 
 ## Repository layout
 
@@ -56,6 +57,8 @@ standalone and never imports a host.
 - Cross-app behavior follows the ecosystem hub's `docs/principles.md`
   (ADR 0011): standalone first, integrate only at the edge over a public
   contract, and record the edge in the hub's `repos.yaml`.
-- Distribution follows ADR 0012: public PyPI via Trusted Publishing only,
-  tag `quoin-metrics-v<version>` gated on `pyproject.toml`, protected
-  `pypi-quoin-metrics` environment, no long-lived tokens.
+- Distribution follows ADR 0048 (shared-artifact distribution and
+  pin-gating; package decision ADR 0021): public PyPI via Trusted Publishing
+  only, tag `quoin-metrics-v<version>` gated on `pyproject.toml`, protected
+  `pypi-quoin-metrics` environment, no long-lived tokens; consumers exact-pin
+  releases and bump one at a time.
